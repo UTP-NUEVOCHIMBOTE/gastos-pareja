@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>D&D - App</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Quicksand:wght@400;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        /* --- VARIABLES --- */
+        :root {
+            --bg-color: #FDFCF5;
+            --card-bg: #FFFFFF;
+            --text-main: #555;
+            --diego-default: #AEC6CF;
+            --dalia-default: #F49AC2;
+            --diego-color: var(--diego-default); 
+            --dalia-color: var(--dalia-default);
+            --radius: 20px;
+            --font-title: 'Pacifico', cursive;
+            --font-body: 'Quicksand', sans-serif;
+        }
+
+        body.christmas-mode {
+            --bg-color: #C9E4CA;
+            background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 320"><path fill="%23ffffff" fill-opacity="0.4" d="M0,224L48,213.3C96,203,192,181,288,181.3C384,181,480,203,576,224C672,245,768,267,864,261.3C960,256,1056,224,1152,197.3C1248,171,1344,149,1392,138.7L1440,128L1440,320L1392,320C1344,320,1248,320,1152,320C1056,320,960,320,864,320C768,320,672,320,576,320C480,320,384,320,288,320C192,320,96,320,48,320L0,320Z"></path></svg>');
+            background-position: bottom; background-repeat: no-repeat; background-size: contain;
+        }
+
+        /* --- GENERAL --- */
+        * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; outline: none; }
+        body { font-family: var(--font-body); background-color: var(--bg-color); color: var(--text-main); padding-bottom: 100px; min-height: 100vh; }
+        .app-container { max-width: 500px; margin: 0 auto; position: relative; z-index: 10; }
+
+        /* HEADER */
+        header { padding: 20px; display: flex; justify-content: center; align-items: center; position: relative; }
+        .settings-trigger { position: absolute; left: 20px; font-size: 1.5rem; color: #bbb; background: none; border: none; cursor: pointer; }
+        .logo-dd {
+            font-family: var(--font-title); font-size: 2.5rem; color: #444; background: white; width: 90px; height: 90px;
+            border-radius: 50%; display: flex; align-items: center; justify-content: center; border: 3px solid var(--dalia-color);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1); position: relative;
+        }
+        .logo-hat { position: absolute; top: -25px; right: -10px; width: 55px; display: none; transform: rotate(15deg); }
+        body.christmas-mode .logo-hat { display: block; }
+
+        /* COMPONENTS */
+        h2 { font-family: var(--font-title); text-align: center; font-size: 2rem; margin-bottom: 20px; color: #444; }
+        .card { background: var(--card-bg); border-radius: var(--radius); padding: 25px; box-shadow: 0 8px 20px rgba(0,0,0,0.05); margin: 15px; }
+        
+        /* INPUTS */
+        .input-group { margin-bottom: 15px; }
+        label { display: block; font-weight: bold; margin-bottom: 5px; font-size: 0.9rem; }
+        input, select { width: 100%; padding: 12px; border-radius: 12px; border: 1px solid #eee; background: #f9f9f9; font-family: var(--font-body); font-size: 1rem; }
+        
+        /* BUTTONS */
+        .btn-main { width: 100%; padding: 15px; background: #444; color: white; border: none; border-radius: 15px; font-size: 1.1rem; font-weight: bold; margin-top: 10px; }
+        body.christmas-mode .btn-main { background: #c0392b; }
+
+        /* WHO TOGGLE */
+        .who-toggle { display: flex; justify-content: center; gap: 30px; margin-bottom: 20px; }
+        .avatar-btn { width: 60px; height: 60px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; font-weight: bold; color: white; opacity: 0.3; transform: scale(0.9); transition: 0.3s; }
+        .avatar-btn.diego { background: var(--diego-color); }
+        .avatar-btn.dalia { background: var(--dalia-color); }
+        .avatar-btn.active { opacity: 1; transform: scale(1.1); border: 3px solid white; box-shadow: 0 5px 15px rgba(0,0,0,0.2); }
+
+        /* LISTS */
+        .expense-item { background: white; padding: 15px; border-radius: 18px; margin-bottom: 10px; display: flex; align-items: center; box-shadow: 0 2px 10px rgba(0,0,0,0.03); }
+        .exp-img { width: 45px; height: 45px; border-radius: 10px; object-fit: cover; margin-right: 15px; background: #eee; }
+        .exp-content { flex: 1; }
+        .exp-title { font-weight: bold; font-size: 1rem; }
+        .exp-amt { font-weight: 800; font-size: 1.1rem; }
+        .btn-icon { width: 30px; height: 30px; border-radius: 50%; border: none; margin-left: 5px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+
+        /* REPORT TABS */
+        .tabs { display: flex; background: #eee; border-radius: 15px; padding: 5px; margin-bottom: 20px; }
+        .tab { flex: 1; text-align: center; padding: 10px; border-radius: 12px; cursor: pointer; color: #777; font-weight: bold; font-size: 0.9rem; }
+        .tab.active { background: white; color: #333; box-shadow: 0 2px 5px rgba(0,0,0,0.05); }
+
+        /* NAV */
+        .bottom-nav { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); width: 90%; max-width: 450px; background: white; border-radius: 30px; padding: 12px; display: flex; justify-content: space-around; box-shadow: 0 5px 25px rgba(0,0,0,0.1); z-index: 50; }
+        .nav-btn { border: none; background: none; font-size: 1.3rem; color: #ccc; cursor: pointer; padding: 10px; }
+        .nav-btn.active { color: var(--dalia-color); transform: translateY(-3px); }
+
+        /* --- MODALS & SETTINGS --- */
+        .modal { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 100; display: none; justify-content: center; align-items: flex-end; }
+        .modal.open { display: flex; }
+        .modal-content { background: white; width: 100%; max-width: 500px; border-radius: 25px 25px 0 0; padding: 30px 20px; max-height: 90vh; overflow-y: auto; animation: slideUp 0.3s; }
+        
+        /* Estructura de Ajustes */
+        .settings-view { display: none; }
+        .settings-view.active { display: block; animation: fadeIn 0.3s; }
+        
+        .settings-menu-item { 
+            padding: 20px; border-bottom: 1px solid #f0f0f0; display: flex; justify-content: space-between; align-items: center; cursor: pointer; font-weight: 600; color: #444; 
+        }
+        .settings-menu-item:active { background: #f9f9f9; }
+        .settings-header { display: flex; align-items: center; margin-bottom: 20px; }
+        .btn-back { border: none; background: #eee; width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin-right: 15px; cursor: pointer; }
+
+        /* Navidad items */
+        .xmas-scene { display: none; position: fixed; bottom: 80px; width: 100%; justify-content: space-around; align-items: flex-end; pointer-events: none; z-index: 0; padding: 0 10px;}
+        body.christmas-mode .xmas-scene { display: flex; }
+        .xmas-img { height: 100px; filter: drop-shadow(0 5px 5px rgba(0,0,0,0.1)); }
+        
+        @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        .hidden { display: none; }
+
+    </style>
+</head>
+<body>
+
+    <!-- Navidad Decoración -->
+    <div class="xmas-scene">
+        <img src="https://cdn-icons-png.flaticon.com/512/3799/3799904.png" class="xmas-img" style="height:160px;">
+        <img src="https://cdn-icons-png.flaticon.com/512/3799/3799889.png" class="xmas-img" style="height:120px;">
+    </div>
+
+    <div class="app-container">
+        <header>
+            <button class="settings-trigger" onclick="openSettings()"><i class="fas fa-cog"></i></button>
+            <div class="logo-dd">D&D<img src="https://cdn-icons-png.flaticon.com/512/744/744546.png" class="logo-hat"></div>
+        </header>
+
+        <!-- VISTA: AGREGAR -->
+        <section id="view-add" class="view-section">
+            <div class="card">
+                <h2>Nuevo Gasto</h2>
+                <div class="who-toggle">
+                    <div class="avatar-btn diego active" onclick="setPayer('Diego')">D</div>
+                    <div class="avatar-btn dalia" onclick="setPayer('Dalia')">D</div>
+                </div>
+                <input type="hidden" id="inp-who" value="Diego">
+                
+                <div class="input-group">
+                    <input type="number" id="inp-amount" placeholder="S/ 0.00" style="font-size: 2rem; text-align: center; font-weight: bold;">
+                </div>
+                <div class="input-group" onclick="openPlacePicker()">
+                    <div style="padding:12px; border:1px dashed #ccc; border-radius:12px; text-align:center; background:#fff;">
+                        <span id="place-display">📍 Seleccionar Lugar</span>
+                    </div>
+                    <input type="hidden" id="inp-place-name"><input type="hidden" id="inp-place-img">
+                </div>
+                <div class="input-group"><input type="text" id="inp-desc" placeholder="Descripción breve"></div>
+                <div class="input-group"><input type="date" id="inp-date"></div>
+                <button class="btn-main" onclick="saveExpense()">Guardar Gasto 💖</button>
+            </div>
+        </section>
+
+        <!-- VISTA: HISTORIAL -->
+        <section id="view-history" class="view-section hidden">
+            <div style="padding:0 15px;">
+                <h2>Historial</h2>
+                <div id="history-list"></div>
+            </div>
+        </section>
+
+        <!-- VISTA: REPORTES -->
+        <section id="view-stats" class="view-section hidden">
+            <div style="padding:0 15px;">
+                <h2>Reportes de Amor</h2>
+                <div class="tabs">
+                    <div class="tab active" onclick="setReportMode('month', this)">Este Mes</div>
+                    <div class="tab" onclick="setReportMode('week', this)">Esta Semana</div>
+                </div>
+                
+                <div style="display:flex; gap:15px; margin-bottom:15px;">
+                    <div class="card" style="flex:1; margin:0; text-align:center; padding:15px;">
+                        <small>Diego Pagó</small>
+                        <div id="rep-diego" style="color:var(--diego-color); font-size:1.4rem; font-weight:bold;">S/ 0</div>
+                    </div>
+                    <div class="card" style="flex:1; margin:0; text-align:center; padding:15px;">
+                        <small>Dalia Pagó</small>
+                        <div id="rep-dalia" style="color:var(--dalia-color); font-size:1.4rem; font-weight:bold;">S/ 0</div>
+                    </div>
+                </div>
+
+                <div class="card" style="margin:0 0 15px 0;">
+                    <h3>Balance</h3>
+                    <div style="height:15px; background:#eee; border-radius:10px; overflow:hidden; display:flex; margin:10px 0;">
+                        <div id="bar-diego" style="background:var(--diego-color); width:50%;"></div>
+                        <div id="bar-dalia" style="background:var(--dalia-color); width:50%;"></div>
+                    </div>
+                </div>
+
+                <div class="card" style="margin:0;">
+                    <h3>Lugares Top 🏆</h3>
+                    <ul id="top-places-list" style="padding-left:20px; color:#666;"></ul>
+                </div>
+            </div>
+        </section>
+
+        <nav class="bottom-nav">
+            <button class="nav-btn active" onclick="nav('view-add', this)"><i class="fas fa-plus-circle"></i></button>
+            <button class="nav-btn" onclick="nav('view-history', this)"><i class="fas fa-list"></i></button>
+            <button class="nav-btn" onclick="nav('view-stats', this)"><i class="fas fa-chart-pie"></i></button>
+        </nav>
+    </div>
+
+    <!-- MODAL LUGARES -->
+    <div id="modal-places" class="modal" onclick="this.classList.remove('open')">
+        <div class="modal-content" onclick="event.stopPropagation()">
+            <h3>Elige un Lugar</h3>
+            <div id="places-grid" style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; margin-top: 20px;"></div>
+        </div>
+    </div>
+
+    <!-- MODAL EDITAR (SPLIT) -->
+    <div id="modal-edit" class="modal">
+        <div class="modal-content">
+            <h3>Editar Compra ✏️</h3>
+            <div style="background:#f9f9f9; padding:15px; border-radius:15px; margin-bottom:15px; display:flex; align-items:center; justify-content:space-between;">
+                <span>¿Quién pagó la cuenta?</span>
+                <button id="edit-payer-btn" style="width:40px; height:40px; border-radius:50%; border:none; color:white; font-weight:bold;">D</button>
+            </div>
+            
+            <div id="edit-items-list"></div>
+            <button onclick="addEditItem()" style="width:100%; padding:12px; background:#eee; border:none; border-radius:10px; margin:10px 0;">+ Agregar Producto</button>
+            
+            <div style="display:flex; justify-content:space-between; font-size:1.2rem; font-weight:bold; margin:15px 0;">
+                <span>Total:</span> <span id="edit-total">S/ 0.00</span>
+            </div>
+            <div style="display:flex; gap:10px;">
+                <button onclick="closeModal('modal-edit')" style="flex:1; padding:12px; border:none; background:#ddd; border-radius:10px;">Cancelar</button>
+                <button onclick="saveEdit()" style="flex:1; padding:12px; border:none; background:var(--dalia-color); color:white; border-radius:10px;">Guardar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL AJUSTES (NUEVO DISEÑO) -->
+    <div id="modal-settings" class="modal">
+        <div class="modal-content" style="min-height: 400px;">
+            <h2 style="font-size:1.5rem; margin-bottom:10px;">Ajustes</h2>
+            
+            <!-- Menú Principal -->
+            <div id="settings-home" class="settings-view active">
+                <div class="settings-menu-item" onclick="showSettingsView('settings-modes')">
+                    <span>MODOS</span> <i class="fas fa-chevron-right"></i>
+                </div>
+                <div class="settings-menu-item" onclick="showSettingsView('settings-users')">
+                    <span>PERSONALIZAR USUARIOS</span> <i class="fas fa-chevron-right"></i>
+                </div>
+                <div class="settings-menu-item" onclick="showSettingsView('settings-places')">
+                    <span>GESTIONAR LUGARES</span> <i class="fas fa-chevron-right"></i>
+                </div>
+                <button onclick="closeModal('modal-settings')" style="width:100%; padding:15px; border:none; background:#444; color:white; border-radius:12px; margin-top:20px;">Cerrar</button>
+            </div>
+
+            <!-- Submenú: Modos -->
+            <div id="settings-modes" class="settings-view">
+                <div class="settings-header">
+                    <button class="btn-back" onclick="showSettingsView('settings-home')"><i class="fas fa-arrow-left"></i></button>
+                    <h3>Modos</h3>
+                </div>
+                <div style="display:flex; justify-content:space-between; align-items:center; padding:10px;">
+                    <span>Modo Navidad 🎄</span>
+                    <input type="checkbox" id="check-xmas" onchange="toggleXmas()" style="width:20px; height:20px;">
+                </div>
+            </div>
+
+            <!-- Submenú: Usuarios -->
+            <div id="settings-users" class="settings-view">
+                <div class="settings-header">
+                    <button class="btn-back" onclick="showSettingsView('settings-home')"><i class="fas fa-arrow-left"></i></button>
+                    <h3>Personalizar</h3>
+                </div>
+                <div style="margin-bottom:15px;">
+                    <label>Color Diego:</label>
+                    <input type="color" id="col-diego" onchange="updateColors()" style="height:40px; padding:0;">
+                </div>
+                <div>
+                    <label>Color Dalia:</label>
+                    <input type="color" id="col-dalia" onchange="updateColors()" style="height:40px; padding:0;">
+                </div>
+            </div>
+
+            <!-- Submenú: Lugares -->
+            <div id="settings-places" class="settings-view">
+                <div class="settings-header">
+                    <button class="btn-back" onclick="showSettingsView('settings-home')"><i class="fas fa-arrow-left"></i></button>
+                    <h3>Lugares</h3>
+                </div>
+                <input type="text" id="new-place-name" placeholder="Nombre (ej. Cineplanet)" style="margin-bottom:5px;">
+                <input type="text" id="new-place-url" placeholder="URL Logo" style="margin-bottom:5px;">
+                <button onclick="addPlace()" style="width:100%; padding:10px; background:#eee; border:none; border-radius:10px; margin-bottom:15px;">+ Agregar</button>
+                
+                <div id="manage-places-list" style="max-height:200px; overflow-y:auto;"></div>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        
+        // ==========================================
+        // PEGA TU URL DE GOOGLE SCRIPT AQUÍ ABAJO:
+        const API_URL = "https://script.google.com/macros/s/AKfycbx0i-GnSa7CfxTtF9rK17nsSI8yE2AqEwL6F65BJmTxZYoXgH4CWHv0Bfiaive3mM1tUg/exec"; 
+        // ==========================================
+
+        // --- DATA LOCAL (Solo config y colores, los gastos vienen de la nube) ---
+        let places = JSON.parse(localStorage.getItem('dd_places')) || [
+            {name: 'Starbucks', img: 'https://cdn-icons-png.flaticon.com/512/5977/5977591.png'},
+            {name: 'Supermercado', img: 'https://cdn-icons-png.flaticon.com/512/3724/3724788.png'}
+        ];
+        let colors = JSON.parse(localStorage.getItem('dd_colors')) || { diego: '#AEC6CF', dalia: '#F49AC2' };
+        let expenses = []; // Ahora empieza vacío y se llena desde internet
+
+        // Init
+        document.getElementById('inp-date').valueAsDate = new Date();
+        applyColors();
+        if(localStorage.getItem('dd_xmas') === 'true') {
+            document.body.classList.add('christmas-mode');
+            document.getElementById('check-xmas').checked = true;
+        }
+        
+        // CARGAR DATOS AL INICIAR
+        fetchData();
+
+        // --- CONEXIÓN CON GOOGLE SHEET ---
+        async function fetchData() {
+            document.getElementById('history-list').innerHTML = '<p style="text-align:center; margin-top:20px;">Cargando datos de la nube... ☁️</p>';
+            try {
+                const res = await fetch(API_URL + '?action=read');
+                const data = await res.json();
+                // Ordenar por fecha (más nuevo primero)
+                expenses = data.sort((a, b) => new Date(b.date) - new Date(a.date));
+                renderHistory();
+                renderStats(); // Actualizar reportes también
+            } catch (error) {
+                alert("Error de conexión ⚠️. Revisa tu internet.");
+            }
+        }
+
+        async function sendData(action, payload) {
+            // Mostrar indicador de carga visual si quieres
+            const res = await fetch(API_URL + '?action=' + action, {
+                method: 'POST',
+                mode: 'no-cors', // Importante para Google Scripts
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+            // Como es no-cors, asumimos éxito y recargamos
+            setTimeout(fetchData, 1000); // Esperar 1 seg y recargar
+        }
+
+        async function deleteData(id) {
+             await fetch(API_URL + '?action=delete&id=' + id);
+             setTimeout(fetchData, 1000);
+        }
+
+        // --- FUNCIONES DE INTERFAZ (Modificadas para llamar a sendData) ---
+        function saveExpense() {
+            const amt = parseFloat(document.getElementById('inp-amount').value);
+            if(!amt) return alert('Falta el monto 💸');
+            
+            const newExp = {
+                id: Date.now(), // ID único
+                who: document.getElementById('inp-who').value,
+                amount: amt,
+                place: document.getElementById('inp-place-name').value || 'Varios',
+                img: document.getElementById('inp-place-img').value,
+                desc: document.getElementById('inp-desc').value,
+                date: document.getElementById('inp-date').value, // Formato YYYY-MM-DD
+                items: [] 
+            };
+
+            // Feedback inmediato (Optimista)
+            expenses.unshift(newExp); 
+            renderHistory();
+            alert('Guardando en la nube... ☁️');
+            
+            // Enviar a Google
+            sendData('create', newExp);
+            
+            document.getElementById('inp-amount').value = '';
+            document.getElementById('inp-desc').value = '';
+        }
+
+        function deleteExp(id) {
+            if(confirm('¿Borrar de la nube?')) {
+                // Eliminar visualmente primero
+                expenses = expenses.filter(e => e.id !== id);
+                renderHistory();
+                // Eliminar real
+                deleteData(id);
+            }
+        }
+
+        function saveEdit() {
+            const total = editTemp.items.reduce((acc, it) => acc + (parseFloat(it.price)||0), 0);
+            // Actualizar objeto
+            editTemp.amount = total;
+            
+            alert('Actualizando... 🔄');
+            closeModal('modal-edit');
+            sendData('update', editTemp);
+        }
+
+
+        // --- EL RESTO DE FUNCIONES UI SE MANTIENEN IGUAL ---
+        // (Aquí van las funciones nav, setPayer, renderHistory, renderStats, 
+        // openEdit, renderEditModal, addEditItem, openSettings, etc. 
+        // COPIA LAS MISMAS QUE EN LA V4, solo cambia saveExpense, deleteExp y saveEdit arriba)
+
+        // ... Copia aquí nav(), setPayer(), renderHistory()... de la versión V4 ...
+        // IMPORTANTE: En renderHistory(), asegúrate de formatear la fecha porque viene de google
+        // Usa: new Date(e.date).toLocaleDateString() para mostrarla bonita.
+        
+        // Para ahorrarte espacio, las funciones de UI (renderHistory, renderStats, Settings) 
+        // son idénticas a la V4, solo que ahora leen de la variable `expenses` que se llena con fetchData().
+
+        // --- PEQUEÑO AJUSTE EN RENDER HISTORY PARA LA FECHA ---
+        function renderHistory() {
+            const list = document.getElementById('history-list');
+            list.innerHTML = '';
+            expenses.forEach(e => {
+                const color = e.who === 'Diego' ? 'var(--diego-color)' : 'var(--dalia-color)';
+                const img = e.img || 'https://cdn-icons-png.flaticon.com/512/1086/1086581.png';
+                // Formatear fecha para que no salga formato raro de Google
+                let dateDisplay = e.date;
+                if(e.date && typeof e.date === 'string' && e.date.includes('T')) dateDisplay = e.date.split('T')[0];
+                
+                list.innerHTML += `
+                    <div class="expense-item" style="border-left:5px solid ${color}">
+                        <img src="${img}" class="exp-img">
+                        <div class="exp-content">
+                            <div class="exp-title">${e.place}</div>
+                            <div style="font-size:0.8rem; color:#888;">${e.desc} • ${dateDisplay}</div>
+                            <div class="exp-amt" style="color:${color}">S/ ${parseFloat(e.amount).toFixed(2)}</div>
+                        </div>
+                        <button class="btn-icon" onclick="openEdit(${e.id})" style="background:#f0f0f0;"><i class="fas fa-pencil-alt" style="color:#666"></i></button>
+                        <button class="btn-icon" onclick="deleteExp(${e.id})" style="background:#ffe5e5;"><i class="fas fa-trash" style="color:red"></i></button>
+                    </div>`;
+            });
+        }
+        
+        // --- COPIAR EL RESTO DE LA LOGICA V4 AQUÍ ---
+        // nav, setPayer, openEdit, renderEditModal, addEditItem, toggleXmas, etc...
+        // Asegurate de copiar setReportMode y renderStats de la V4 también.
+
+        function nav(view, btn) {
+            document.querySelectorAll('.view-section').forEach(v => v.classList.add('hidden'));
+            document.getElementById(view).classList.remove('hidden');
+            document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            if(view === 'view-history') renderHistory();
+            if(view === 'view-stats') renderStats();
+        }
+
+        function setPayer(name) {
+            document.querySelectorAll('.avatar-btn').forEach(b => b.classList.remove('active'));
+            document.querySelector(`.avatar-btn.${name.toLowerCase()}`).classList.add('active');
+            document.getElementById('inp-who').value = name;
+        }
+
+        // Editar Logic
+        let editTemp = {}; 
+        function openEdit(id) {
+            const exp = expenses.find(e => e.id == id); // Nota: == no === por si tipos difieren
+            editTemp = JSON.parse(JSON.stringify(exp)); 
+            if(!editTemp.items || editTemp.items.length === 0) {
+                editTemp.items = [{ name: editTemp.desc || editTemp.place, price: editTemp.amount, who: editTemp.who }];
+            }
+            renderEditModal();
+            document.getElementById('modal-edit').classList.add('open');
+        }
+
+        function renderEditModal() {
+            const btn = document.getElementById('edit-payer-btn');
+            btn.innerText = editTemp.who[0];
+            btn.style.background = editTemp.who === 'Diego' ? 'var(--diego-color)' : 'var(--dalia-color)';
+            btn.onclick = () => { editTemp.who = editTemp.who === 'Diego' ? 'Dalia' : 'Diego'; renderEditModal(); };
+
+            const list = document.getElementById('edit-items-list');
+            list.innerHTML = '';
+            let total = 0;
+
+            editTemp.items.forEach((item, idx) => {
+                total += parseFloat(item.price) || 0;
+                const bg = item.who === 'Diego' ? 'var(--diego-color)' : 'var(--dalia-color)';
+                list.innerHTML += `
+                    <div style="display:flex; gap:8px; margin-bottom:8px; align-items:center;">
+                        <input type="text" value="${item.name}" onchange="editTemp.items[${idx}].name=this.value" style="flex:2;">
+                        <input type="number" value="${item.price}" onchange="editTemp.items[${idx}].price=this.value; renderEditModal();" style="flex:1;">
+                        <button onclick="editTemp.items[${idx}].who = editTemp.items[${idx}].who=='Diego'?'Dalia':'Diego'; renderEditModal();" style="background:${bg}; color:white; border:none; width:35px; height:35px; border-radius:8px; cursor:pointer;">${item.who[0]}</button>
+                        <button onclick="editTemp.items.splice(${idx},1); renderEditModal();" style="color:red; border:none; background:none; cursor:pointer;"><i class="fas fa-times"></i></button>
+                    </div>`;
+            });
+            document.getElementById('edit-total').innerText = 'S/ ' + total.toFixed(2);
+        }
+        function addEditItem() { editTemp.items.push({name:'', price:0, who: editTemp.who}); renderEditModal(); }
+
+        // Reportes
+        let reportMode = 'month';
+        function setReportMode(mode, btn) {
+            reportMode = mode;
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            btn.classList.add('active');
+            renderStats();
+        }
+
+        function renderStats() {
+            let dTotal = 0, aTotal = 0;
+            let placeCount = {};
+            const now = new Date();
+            
+            const isSameMonth = (d) => d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear();
+            const getWeek = (d) => { const onejan = new Date(d.getFullYear(),0,1); return Math.ceil((((d - onejan) / 86400000) + onejan.getDay() + 1) / 7); };
+            const isSameWeek = (d) => getWeek(d) === getWeek(now) && d.getFullYear() === now.getFullYear();
+
+            expenses.forEach(e => {
+                // Google dates fix
+                let eDate = new Date(e.date);
+                if (isNaN(eDate)) eDate = new Date(); // Fallback
+
+                let include = false;
+                if (reportMode === 'month' && isSameMonth(eDate)) include = true;
+                if (reportMode === 'week' && isSameWeek(eDate)) include = true;
+
+                if(include) {
+                    if(e.items && e.items.length > 0) {
+                        e.items.forEach(item => {
+                            const price = parseFloat(item.price) || 0;
+                            if(item.who === 'Diego') dTotal += price;
+                            else aTotal += price;
+                        });
+                    } else {
+                        const amt = parseFloat(e.amount) || 0;
+                        if(e.who === 'Diego') dTotal += amt;
+                        else aTotal += amt;
+                    }
+                    placeCount[e.place] = (placeCount[e.place] || 0) + 1;
+                }
+            });
+
+            document.getElementById('rep-diego').innerText = 'S/ ' + dTotal.toFixed(2);
+            document.getElementById('rep-dalia').innerText = 'S/ ' + aTotal.toFixed(2);
+            const grandTotal = dTotal + aTotal || 1;
+            document.getElementById('bar-diego').style.width = (dTotal/grandTotal*100) + '%';
+            document.getElementById('bar-dalia').style.width = (aTotal/grandTotal*100) + '%';
+            
+            const sorted = Object.entries(placeCount).sort((a,b) => b[1]-a[1]).slice(0, 5);
+            document.getElementById('top-places-list').innerHTML = sorted.map(([n,c]) => `<li><strong>${n}</strong>: ${c} visitas</li>`).join('');
+        }
+
+        // Settings & UI Utils
+        function openSettings() { document.getElementById('modal-settings').classList.add('open'); showSettingsView('settings-home'); document.getElementById('col-diego').value = colors.diego; document.getElementById('col-dalia').value = colors.dalia; renderManagePlaces(); }
+        function showSettingsView(viewId) { document.querySelectorAll('.settings-view').forEach(v => v.classList.remove('active')); document.getElementById(viewId).classList.add('active'); }
+        function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+        function openPlacePicker() { const grid = document.getElementById('places-grid'); grid.innerHTML = ''; places.forEach(p => { grid.innerHTML += `<div onclick="selectPlace('${p.name}','${p.img}')" style="text-align:center; cursor:pointer;"><img src="${p.img}" onerror="this.style.display='none'" style="width:50px; height:50px; border-radius:50%; object-fit:cover;"><p style="font-size:0.8rem;">${p.name}</p></div>`; }); document.getElementById('modal-places').classList.add('open'); }
+        function selectPlace(n, i) { document.getElementById('inp-place-name').value = n; document.getElementById('inp-place-img').value = i; document.getElementById('place-display').innerHTML = `<img src="${i}" style="width:20px; vertical-align:middle; border-radius:50%"> ${n}`; closeModal('modal-places'); }
+        function addPlace() { const n = document.getElementById('new-place-name').value; const u = document.getElementById('new-place-url').value; if(n) { places.push({name:n, img:u}); localStorage.setItem('dd_places', JSON.stringify(places)); renderManagePlaces(); document.getElementById('new-place-name').value=''; } }
+        function removePlace(idx) { places.splice(idx,1); localStorage.setItem('dd_places', JSON.stringify(places)); renderManagePlaces(); }
+        function renderManagePlaces() { document.getElementById('manage-places-list').innerHTML = places.map((p,i) => `<div style="display:flex; justify-content:space-between; padding:10px; border-bottom:1px solid #eee;"><span>${p.name}</span><button onclick="removePlace(${i})" style="color:red; border:none; background:none;"><i class="fas fa-trash"></i></button></div>`).join(''); }
+        function updateColors() { colors.diego = document.getElementById('col-diego').value; colors.dalia = document.getElementById('col-dalia').value; localStorage.setItem('dd_colors', JSON.stringify(colors)); applyColors(); }
+        function applyColors() { document.documentElement.style.setProperty('--diego-color', colors.diego); document.documentElement.style.setProperty('--dalia-color', colors.dalia); }
+        function toggleXmas() { document.body.classList.toggle('christmas-mode'); localStorage.setItem('dd_xmas', document.body.classList.contains('christmas-mode')); }
+    </script>
+</body>
+</html>
